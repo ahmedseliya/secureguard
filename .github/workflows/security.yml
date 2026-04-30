@@ -1,0 +1,36 @@
+name: Security Guard Pipeline
+
+on:
+  push:
+    branches: [ main, master ]
+
+jobs:
+  security-checks:
+    runs-on: ubuntu-latest
+    
+    steps:
+      - name: Checkout code
+        uses: actions/checkout@v4
+      
+      # Step 1: Secret scan
+      - name: 🔐 Secret Scanner (Gitleaks)
+        uses: gitleaks/gitleaks-action@v2
+        env:
+          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+      
+      # Step 2: Code vulnerability scan
+      - name: 🔍 Code Scanner (Semgrep)
+        uses: returntocorp/semgrep-action@v1
+        with:
+          config: p/javascript
+      
+      # Step 3: Dependency audit
+      - name: 📦 Setup Node.js
+        uses: actions/setup-node@v3
+        with:
+          node-version: '18'
+      
+      - name: 🔒 Dependency Audit
+        run: npm audit --audit-level=moderate
+      
+      # ✅ NO DOCKER STEPS - That's it!
